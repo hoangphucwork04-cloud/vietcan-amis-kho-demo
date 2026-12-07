@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIETCAN | Tổng hợp demo AMIS Kho hàng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{
+  --ink:#0f1b2d;--ink2:#3c4a5e;--mut:#6b7789;--line:#e3e8ef;--bg:#f5f7fa;--card:#fff;
+  --pri:#0b4db3;--pri2:#0a3a86;--acc:#e8f0fd;--sideW:290px;--topH:60px;
+  --g:#178a4c;--gbg:#e6f6ed;--t:#0c7f86;--tbg:#e2f5f5;--b:#5b3fc4;--bbg:#efeafd;--i:#2d56c8;--ibg:#e7edfc;
+  --a:#b26b00;--abg:#fff3dc;--r:#c4322b;--rbg:#fdeceb;--n:#56657a;--nbg:#eef1f5;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topH) + 16px)}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--nbg);padding:1px 6px;border-radius:4px;word-break:break-all}
+
+/* language */
+.vi,.en,.nt{display:block}
+span.vi,span.en,span.nt{display:block}
+.en{color:var(--ink2);font-style:italic}
+.lang-vi .en{display:none!important}
+.lang-en .vi{display:none!important}
+.lang-en .en{font-style:normal;color:inherit}
+.lang-vi th.en,.lang-vi td.en,.lang-en th.vi,.lang-en td.vi{display:none!important}
+th .en,h1 .en,h2 .en,h3 .en,h4 .en,h5 .en,.stat .en,nav .en,.brand .en,.pane-h .en,.eyebrow .en{font-style:normal}
+td.en,th.en{font-style:italic;color:var(--ink2)}
+.lang-en td.en{font-style:normal;color:inherit}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto 0;height:var(--topH);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 20px;z-index:50}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand b{font-size:14px;letter-spacing:.04em;display:block;white-space:nowrap}
+.brand small{font-size:12px;color:var(--mut)}
+.brand small .en{color:var(--mut)}
+.lang-both .brand small .en{display:none}
+.mk{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--pri),#2f7cf6);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.tg{display:flex;background:var(--nbg);border-radius:10px;padding:3px}
+.tg button{border:0;background:none;padding:6px 12px;border-radius:8px;font:600 12.5px inherit;font-family:inherit;color:var(--ink2);cursor:pointer}
+.tg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(15,27,45,.12)}
+.menu{display:none;border:0;background:none;font-size:22px;cursor:pointer}
+
+/* sidebar */
+.side{position:fixed;top:var(--topH);left:0;bottom:0;width:var(--sideW);overflow:auto;padding:18px 12px 40px;border-right:1px solid var(--line);background:#fff;z-index:40}
+.navp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 10px 8px}
+.navp:first-child{margin-top:0}
+.lang-both .navp .en{display:none}
+.side a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.35}
+.side a .en{font-size:12px;color:var(--mut)}
+.side a:hover{background:var(--bg)}
+.side a.on{background:var(--acc);color:var(--pri2)}
+.side a.on .nn{background:var(--pri);color:#fff}
+.nn{flex:none;width:24px;height:24px;border-radius:7px;background:var(--nbg);display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--ink2)}
+
+main{margin-left:var(--sideW);padding:calc(var(--topH) + 28px) 36px 40px;max-width:calc(var(--sideW) + 1500px)}
+
+/* cover */
+.cover{background:radial-gradient(1200px 400px at 90% -10%,#3d86ff55,transparent),linear-gradient(135deg,#0a2a63,#0b4db3 60%,#1f6fe5);color:#fff;border-radius:20px;padding:44px 44px 36px;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;right:-80px;bottom:-120px;width:380px;height:380px;border-radius:50%;border:60px solid rgba(255,255,255,.06)}
+.cover .en{color:#cfe0ff}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85;display:flex;gap:10px}
+.lang-both .eyebrow{flex-direction:row}
+.lang-both .eyebrow .en:before{content:"· ";}
+.cover h1{font-size:30px;line-height:1.25;margin:12px 0 10px;font-weight:800;max-width:900px}
+.cover h1 .en{font-size:19px;font-weight:600;margin-top:6px}
+.org{font-size:15.5px;font-weight:600;margin:16px 0 6px}
+.scope{white-space:pre-line;margin:0;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:28px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 16px}
+.stat b{font-size:28px;font-weight:800;display:block;line-height:1.1}
+.stat span{font-size:12.5px}
+
+/* parts & sections */
+.part{display:flex;gap:18px;align-items:center;margin:54px 0 10px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.pk{font-size:44px;font-weight:800;color:var(--pri);line-height:1}
+.part h2{margin:0;font-size:24px;line-height:1.25}
+.part h2 .en{font-size:16px;color:var(--ink2);font-weight:600}
+.src{margin:4px 0 0;color:var(--mut);font-size:12.5px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-top:22px}
+.sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.num{flex:none;width:38px;height:38px;border-radius:11px;background:var(--pri);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.sh h3{margin:0;font-size:19px;line-height:1.3}
+.sh h3 .en{font-size:14.5px;color:var(--ink2);font-weight:500}
+.sub{color:var(--mut);margin:0 0 18px 52px;font-size:13px}
+h4{font-size:15px;margin:0 0 10px}
+h4 .en{font-size:13px;color:var(--ink2);font-weight:500}
+h5{font-size:13.5px;margin:18px 0 8px;color:var(--ink2)}
+.mt2{margin-top:28px}
+.k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:3px}
+.empty{color:#b5bfcc}
+.pre,.p{white-space:pre-line}
+.note{background:var(--bg);border-left:3px solid var(--pri);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0 0;font-size:13px;white-space:pre-line}
+
+/* chips */
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.chip.standard{background:var(--gbg);color:var(--g)}
+.chip.config{background:var(--tbg);color:var(--t)}
+.chip.custom{background:var(--bbg);color:var(--b)}
+.chip.integ{background:var(--ibg);color:var(--i)}
+.chip.partial{background:var(--abg);color:var(--a)}
+.chip.no{background:var(--rbg);color:var(--r)}
+.chip.neutral{background:var(--nbg);color:var(--n)}
+.chip.prio.must{background:#fff;border-color:#f3b9b5;color:var(--r)}
+.chip.prio.should{background:#fff;border-color:#f2cf8f;color:var(--a)}
+.chip.prio.could{background:#fff;border-color:#c9d2de;color:var(--n)}
+.rid{display:inline-block;font-weight:700;font-size:12.5px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;letter-spacing:.02em;white-space:nowrap}
+.rid.sm{font-size:11px;padding:1px 6px;background:var(--acc);color:var(--pri2);margin:1px 2px 1px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dot.standard,.seg.standard{background:var(--g)}.dot.config,.seg.config{background:var(--t)}.dot.custom,.seg.custom{background:var(--b)}
+.dot.integ,.seg.integ{background:var(--i)}.dot.partial,.seg.partial{background:#e39b1b}.dot.no,.seg.no{background:var(--r)}
+
+/* requirement section */
+.dist{margin:4px 0 18px}
+.distbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}
+.distlg,.mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.filt{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:500 12.5px inherit;font-family:inherit;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.filt b{color:var(--ink);margin-left:3px}
+.filt:hover{border-color:#b8c4d4}
+.filt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filt.on b{color:#fff}
+.mc .vi,.mc .en{display:inline}
+.lang-both .mc .en{display:none}
+.lang-both .mc .en,.mc .en{font-style:normal;color:inherit}
+.tools{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;border-top:1px dashed var(--line);padding-top:12px}
+.tools .mods{margin-top:0}
+#q{flex:none;width:280px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px}
+.count{font-size:12.5px;color:var(--mut);margin:12px 0 8px}
+.rqs{display:flex;flex-direction:column;gap:14px}
+.rq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rq-h{display:flex;gap:12px;align-items:center;padding:12px 16px;background:linear-gradient(#fbfcfe,#f5f7fa);border-bottom:1px solid var(--line)}
+.rq-h h4{margin:0;flex:1;font-size:14.5px}
+.rq-b{display:grid;grid-template-columns:1fr 1fr}
+.pane{padding:14px 16px}
+.pane.resp{background:#fafcff;border-left:1px solid var(--line)}
+.pane-h{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pri);margin-bottom:10px;display:flex;gap:8px}
+.pane.req .pane-h{color:#8a4b00}
+.pane-h .en{color:inherit;opacity:.65}
+.lang-both .pane-h .en:before{content:"/ "}
+.kvg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
+.kv.wide{grid-column:1/-1}
+.kv .v{font-size:13.5px;white-space:pre-line;word-break:break-word}
+.kv .k{text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600}
+
+/* decision questions */
+.dqs{display:flex;flex-direction:column;gap:12px}
+.dq{display:flex;gap:16px;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.dq-n{flex:none;font-size:20px;font-weight:800;color:var(--pri);width:44px}
+.dq-b{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.dq-q{grid-column:1}
+.dq-a{grid-column:2;background:#f6faf7;border-radius:10px;padding:10px 12px}
+.dq-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;order:-1}
+.dq-meta .k{margin:0}
+.dq-r{grid-column:1/-1;font-size:13px}
+.dq-r .k{display:inline}
+.dq .en{margin-top:6px}
+
+/* tables */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dt thead th{background:#f3f6fa;font-size:11.5px;font-weight:700;color:var(--ink2);position:sticky;top:0;white-space:nowrap}
+.dt td{white-space:pre-line}
+.dt tr:last-child td{border-bottom:0}
+.dt .grp td{background:var(--acc);font-weight:700;color:var(--pri2);font-size:13px}
+.dt .grp .k{display:inline;color:var(--pri2)}
+.dt .tot td{background:#f8fafc;font-weight:600}
+.fields td:nth-child(5),.fields td:nth-child(6){min-width:180px}
+.mig td{min-width:110px}
+.mig td:nth-child(6),.mig td:nth-child(7){min-width:300px}
+.pc{min-width:180px}
+.pbar{display:inline-block;width:120px;height:8px;background:var(--nbg);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:8px}
+.pbar i{display:block;height:100%;background:var(--pri)}
+.users .ubar{min-width:260px}
+.ubar div{display:inline-flex;width:200px;height:10px;border-radius:5px;overflow:hidden;background:var(--nbg);vertical-align:middle;margin-right:8px}
+.ubar i,.ulg i{display:block;height:100%}
+i.hcm{background:var(--pri)} i.hn{background:#7fb0ff}
+.ulg{display:flex;gap:16px;font-size:12.5px;margin-bottom:8px;color:var(--ink2)}
+.ulg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* workflow */
+.flows{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flow{border:1px solid var(--line);border-radius:14px;padding:16px}
+.fh{display:flex;gap:10px;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.fh span:first-child{width:26px}
+.lang-both .fh .en:before{content:"/ "}
+.flow ol{list-style:none;margin:0;padding:0;position:relative}
+.flow li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;position:relative}
+.flow li:not(:last-child):after{content:"";position:absolute;left:12px;top:32px;bottom:-6px;width:2px;background:#cdd9ea}
+.sn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--pri);font-weight:800;font-size:12px;display:grid;place-items:center;z-index:1}
+.flow li:last-child .sn{background:var(--pri);color:#fff}
+.flow li .en{font-size:12.5px}
+
+/* pain points */
+.pps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pp{border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative}
+.ppn{position:absolute;right:16px;top:12px;font-size:30px;font-weight:800;color:#e4ebf5}
+.pp h4{padding-right:40px}
+.pp .p{margin-bottom:10px;font-size:13.5px}
+.pp .p.en{margin-top:-4px}
+.ids{display:flex;flex-wrap:wrap}
+
+/* roadmap */
+.blk{margin-top:18px}
+.blk:first-child{margin-top:4px}
+.info{background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:8px;white-space:pre-line;font-size:13.5px}
+.info .vi{font-weight:600}
+.mt td,.mt th{white-space:pre-line;border:1px solid var(--line)}
+.mt{border-style:hidden}
+.mt tr.hd th{background:#0f2d5c;color:#fff;font-size:12px;font-weight:600}
+.mt tr.hd th .en{color:#c9d9f5}
+.mt tr.lv1 td{background:#e7effc;font-weight:700;color:var(--pri2)}
+.mt tr.lv1 td .en{color:var(--pri2);opacity:.75}
+.mt tr.lv2 td{background:#f3f7fd;font-weight:600}
+.mt tr.lv3 td{background:#fafbfd;font-weight:600;color:var(--ink2)}
+.mt tr.review td{background:#fff6e5;font-weight:700;color:#8a5300;text-align:center}
+.plan td.c1{white-space:nowrap;font-weight:600;color:var(--ink2);width:56px}
+.plan td.c2{min-width:340px}
+.plan td.c8{white-space:nowrap}
+.st{display:inline-flex;flex-direction:column;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.3}
+.st .en{font-size:11px}
+.st.done{background:var(--gbg);color:var(--g)}
+.st.doing{background:var(--abg);color:var(--a)}
+.st.todo{background:var(--nbg);color:var(--n)}
+.st .en{color:inherit;opacity:.8}
+.gantt th{min-width:120px}
+.gantt td.c2{min-width:300px}
+.gantt td.c4{white-space:nowrap;font-weight:600}
+.gantt td.gbar{background:repeating-linear-gradient(135deg,#f1f5fb,#f1f5fb 6px,#e8eef8 6px,#e8eef8 12px)}
+.team td{min-width:90px}
+.emptyrow{text-align:center;color:var(--mut);padding:22px!important}
+.foot{margin-top:40px;text-align:center;color:var(--mut);font-size:12.5px}
+.foot .vi,.foot .en{display:inline}
+.lang-both .foot .en:before{content:" · "}
+
+@media (max-width:1100px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .flows{grid-template-columns:1fr}
+  .rq-b{grid-template-columns:1fr}.pane.resp{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:860px){
+  :root{--sideW:0px}
+  .side{width:290px;transform:translateX(-100%);transition:transform .2s;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+  .side.open{transform:none}
+  .menu{display:block}
+  main{padding:calc(var(--topH) + 16px) 14px 30px}
+  .brand small{display:none}
+  .cover{padding:28px 22px}.cover h1{font-size:23px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .sec{padding:18px 16px}
+  .sub{margin-left:0}
+  .kvg{grid-template-columns:1fr 1fr}
+  .dq{flex-direction:column;gap:6px}.dq-b{grid-template-columns:1fr}.dq-q,.dq-a{grid-column:1}
+  .pps{grid-template-columns:1fr}
+  .tools{flex-direction:column}#q{width:100%}
+}
+@media print{
+  .top,.side,.tools,.distlg{display:none!important}
+  main{margin:0;padding:0}
+  .sec{break-inside:auto;border:0;padding:12px 0}
+  .rq,.dq,.pp{break-inside:avoid}
+  .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.kv.vi,.kv.en{display:block}
+.lang-both .kv.en{font-style:normal}
+.lang-both .kv.en .v{font-style:italic;color:var(--ink2)}
+.kv.en .k{font-style:normal}
+.gantt th.g-ph{min-width:150px;font-size:11.5px}
+.gantt td.g-ct{min-width:280px}
+.gantt td.g-tm{white-space:nowrap;font-weight:600}
+.gantt td.g-no{width:50px}
+.gantt td.g-ph{background:#fbfcfe}
+.gantt td.g-on{background:linear-gradient(90deg,#dfe9fb,#eef3fc);border-left:3px solid var(--pri)}
+.gantt td.g-on .st{width:100%}
+.gantt th.g-ph{min-width:108px;font-size:11px}
+.gantt td.g-ct{min-width:230px}
+.gantt .st{font-size:11px;padding:3px 6px}
+.gantt td.g-tm{white-space:normal;min-width:105px}
+.gantt td.g-ct{min-width:210px}
+.gantt th.g-ph{min-width:100px}
+/* ---- simplified requirement / answer cards ---- */
+.tools{border:0;padding:0;margin:6px 0 4px;align-items:center}
+.tools #q{width:320px}
+.tools .count{margin:0}
+.rqs{gap:16px}
+.rq{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;overflow:visible}
+.rq-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.rq-top .mod{font-size:12.5px;color:var(--mut);font-weight:500}
+.rq-top .mod .vi,.rq-top .mod .en{display:inline}
+.lang-both .rq-top .mod .en{display:none}
+.rq-top .mod .en{font-style:normal;color:inherit}
+.rq-b{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border-radius:12px;padding:14px 16px}
+.box .tag{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.box .tag .vi,.box .tag .en{display:inline}
+.box .tag .en{font-style:normal;opacity:.6}
+.lang-both .box .tag .en:before{content:"/ "}
+.box .tag .chip{margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px}
+.box.need{background:#f4f7fb;border-left:4px solid #3b5b8f}
+.box.need .tag{color:#3b5b8f}
+.box.need h4{font-size:15.5px;line-height:1.4;margin:0 0 8px;font-weight:700}
+.box.need h4 .en{font-size:14px;font-weight:500;margin-top:2px}
+.box .txt{font-size:13.5px;white-space:pre-line;color:var(--ink)}
+.box .txt.en{color:var(--ink2);margin-top:6px}
+.box .txt.q.vi{font-weight:600}
+.box .txt.big.vi{font-size:14.5px;font-weight:600;line-height:1.5}
+.box .txt.big.en{font-size:13.5px}
+.lang-en .box .txt.big.en{font-size:14.5px;font-weight:600}
+.box.ans{border-left:4px solid var(--g);background:var(--gbg)}
+.r-standard .box.ans{border-color:var(--g);background:#effaf3}.r-standard .box.ans .tag{color:var(--g)}
+.r-config .box.ans{border-color:var(--t);background:#ecf8f8}.r-config .box.ans .tag{color:var(--t)}
+.r-custom .box.ans{border-color:var(--b);background:#f5f1fe}.r-custom .box.ans .tag{color:var(--b)}
+.r-integ .box.ans{border-color:var(--i);background:#eff3fd}.r-integ .box.ans .tag{color:var(--i)}
+.r-partial .box.ans{border-color:#e39b1b;background:#fff8ea}.r-partial .box.ans .tag{color:var(--a)}
+.r-no .box.ans{border-color:var(--r);background:#fef3f2}.r-no .box.ans .tag{color:var(--r)}
+.r-neutral .box.ans{border-color:var(--n);background:var(--nbg)}
+.xtra{margin-top:8px;font-size:12.5px;color:var(--ink2)}
+.refs{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--mut)}
+.refs b{font-weight:600}
+@media (max-width:1100px){.rq-b{grid-template-columns:1fr}}
+.box .txt.q.vi{font-weight:500}
+/* ---- VIETCAN overrides ---- */
+:root{--pri:#0d6b5e;--pri2:#0a5248;--acc:#e3f4f1}
+.mk{background:linear-gradient(135deg,#0d6b5e,#19a38f)}
+.cover{background:radial-gradient(1000px 380px at 90% -10%,#3fd1b955,transparent),linear-gradient(135deg,#073c35,#0d6b5e 60%,#14917f)}
+.cover h1{font-size:28px}
+.cover .org{font-weight:500;opacity:.9;font-size:14px}
+.stats{grid-template-columns:repeat(5,1fr)}
+.sub{margin:0 0 4px 52px}
+.src{margin:0 0 18px 52px;font-size:12px;color:var(--mut);font-style:italic}
+.bh{font-size:13px;letter-spacing:.06em;color:var(--pri);margin:0 0 10px}
+.blk .note{margin:0 0 8px}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pt{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.ptn{flex:none;width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--pri);font-weight:800;display:grid;place-items:center}
+.pt h4{margin:0 0 4px;font-size:14px}.pt p{margin:0;font-size:13.5px;color:var(--ink2)}
+.kv2 td{border-bottom:1px solid var(--line);font-size:13.5px}
+.kv2 td.nm{width:230px;font-weight:600;white-space:nowrap}
+.kv2 a{color:var(--pri);text-decoration:none;border-bottom:1px dashed}
+.lgd{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.lg-ok{background:var(--g)}.lg-part{background:#e39b1b}.lg-no{background:var(--r)}.lg-blue{background:#3b82f6}
+.box.ans{border-color:var(--pri);background:#eef8f6}.box.ans .tag{color:var(--pri)}
+.r-no .box.ans{border-color:var(--r);background:#fef3f2}.r-no .box.ans .tag{color:var(--r)}
+.r-no .box.ans .txt{color:var(--r)}
+.box .txt.big{font-size:14.5px;font-weight:600;line-height:1.5;white-space:pre-line}
+.box .tag.sm{margin-top:10px;font-size:10.5px;color:var(--mut)}
+.ctx{font-size:13px;color:var(--ink2);margin-top:6px}
+.ctx b{font-weight:600}
+.dms{list-style:none;margin:0;padding:0;position:relative}
+.dm{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dm:last-child{border-bottom:0}
+.dm-l{flex:none;width:150px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.time{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--ink2)}
+.dm-r{flex:1;min-width:0}
+.dm-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dm-h h4{margin:0;font-size:14.5px}
+.grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--pri);background:var(--acc);padding:2px 8px;border-radius:6px}
+.dm-r p{margin:6px 0;font-size:13.5px}
+.dm-m{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12.5px;color:var(--ink2)}
+.dm-m b{font-weight:600;color:var(--mut)}
+.dnote{display:block;margin-top:6px;font-size:12.5px;color:#8a5300;background:#fff6e5;border-radius:6px;padding:4px 8px}
+.chip.ok{background:var(--gbg);color:var(--g)}
+.bc td.b{font-weight:600}
+.bc td.time{white-space:normal;min-width:150px}
+.bc td{white-space:normal}
+.plan td.c2{min-width:320px}
+.plan td{white-space:pre-line}
+@media (max-width:860px){.dm{flex-direction:column;gap:6px}.dm-l{flex-direction:row;width:auto}.sub,.src{margin-left:0}.stats{grid-template-columns:repeat(2,1fr)}}
+.st{white-space:nowrap}
+.mt tr.review td{text-align:left}
+.plan td.c5{background:#fbfcfd}
+</style></head>
+<body>
+<header class="top"><div class="brand"><span class="mk">V</span><div><b>VIETCAN × MISA AMIS KHO HÀNG</b><small>Tổng hợp demo</small></div></div><button class="menu" aria-label="Menu">☰</button></header>
+<nav class="side"><a href="#tq" data-id="tq"><span class="nn">00</span><span>Tổng quan</span></a><a href="#yc" data-id="yc"><span class="nn">01</span><span>Ma trận yêu cầu</span></a><a href="#demo" data-id="demo"><span class="nn">02</span><span>Nhật ký demo</span></a><a href="#bc" data-id="bc"><span class="nn">03</span><span>Danh mục báo cáo</span></a><a href="#ks" data-id="ks"><span class="nn">04</span><span>Nội dung khảo sát</span></a><a href="#lt" data-id="lt"><span class="nn">05</span><span>Lộ trình triển khai</span></a></nav>
+<main>
+<section class="cover"><div class="eyebrow">HỒ SƠ KHẢO SÁT • MA TRẬN YÊU CẦU • NHẬT KÝ DEMO • THEO DÕI SAU HỌP</div><h1>VIETCAN  |  TỔNG HỢP DEMO AMIS KHO HÀNG</h1><p class="org">Nguồn: Demo AMIS KHO - VIETCAN.mp4 • Thời lượng 01:08:29 • Ngày họp: chưa xác minh từ video</p><div class="stats"><div class="stat"><b>14</b><span>Dòng yêu cầu</span></div><div class="stat"><b>55</b><span>Nội dung demo</span></div><div class="stat"><b>25</b><span>Báo cáo</span></div><div class="stat"><b>5</b><span>Mục khảo sát</span></div><div class="stat"><b>01:08:29</b><span>Thời lượng video</span></div></div></section>
+<section id="tq" class="sec"><div class="sh"><span class="num">00</span><h3>Tổng quan</h3></div>
+<div class="blk"><h4 class="bh">PHẠM VI VÀ MỨC ĐỘ TIN CẬY</h4>
+<div class="note">Tài liệu này tổng hợp nội dung chữ trong tài liệu khảo sát “VIỆT CAN KHO HÀNG” ở đầu video và các màn hình demo được rà soát theo mốc 30 giây/1 phút, kết hợp mở khung hình chi tiết. Chưa chuyển được audio tiếng Việt thành văn bản: không phải biên bản lời thoại đầy đủ; có thể thiếu câu hỏi, phản hồi, thỏa thuận hoặc cam kết chỉ nói bằng âm thanh.</div><div class="note">Cấu hình/dữ liệu của công ty mẫu trên phần mềm không phải dữ liệu VIETCAN. Đánh giá “có căn cứ trực tiếp” nghĩa là có tài liệu/màn hình liên quan, không đồng nghĩa nghiệm thu, xác nhận mua hoặc cam kết đáp ứng đầy đủ.</div></div>
+<div class="blk"><h4 class="bh">ĐIỂM CẦN QUAN TÂM</h4><div class="pts"><div class="pt"><div class="ptn">01</div><div><h4>Hiện trạng</h4><p>Đang dùng Kho của AMIS Kế toán. Có thủ kho riêng nhưng kế toán trực tiếp nhập liệu, cập nhật tồn.</p></div></div><div class="pt"><div class="ptn">02</div><div><h4>Kho ký gửi</h4><p>Mỗi bệnh viện đang là một kho. Tư vấn trong tài liệu: giữ mỗi bệnh viện một mã kho; vị trí chỉ để quản lý bên trong kho thực tế.</p></div></div><div class="pt"><div class="ptn">03</div><div><h4>Truy xuất hàng</h4><p>Quản lý số lô, hạn sử dụng, serial và mã quy cách; chưa dùng mã vạch. Serial cần kiểm thử riêng.</p></div></div><div class="pt"><div class="ptn">04</div><div><h4>Cận hạn / tồn thấp</h4><p>Cảnh báo hàng cận hạn để ưu tiên luân chuyển/xuất bán, tồn thấp để chủ động mua. Màn hình xác nhận mốc 6 tháng; 12 tháng cần kiểm chứng.</p></div></div><div class="pt"><div class="ptn">05</div><div><h4>Quy trình / báo cáo</h4><p>Demo nhập, xuất, điều chuyển, kiểm kê, báo cáo nhiều kho/lô/vị trí/mã quy cách, cảnh báo, in phiếu; chưa xác nhận phạm vi mua/triển khai.</p></div></div></div></div>
+<div class="blk"><h4 class="bh">CẤU TRÚC WORKBOOK  |  Bấm tên sheet để mở</h4><div class="tw"><table class="dt kv2"><tr><td class="nm"><a href="#yc">Ma trận yêu cầu</a></td><td>14 dòng | Tách từng nhu cầu, tư vấn/đáp ứng nhìn thấy, mức độ căn cứ và kiểm chứng.</td></tr><tr><td class="nm"><a href="#demo">Nhật ký demo</a></td><td>55 dòng | Các nội dung màn hình theo thứ tự xuất hiện và mốc video.</td></tr><tr><td class="nm"><a href="#bc">Báo cáo</a></td><td>25 dòng | Danh mục báo cáo được nhìn thấy và mục đích đối chiếu.</td></tr><tr><td class="nm"><a href="#ks">Nội dung khảo sát</a></td><td>5 dòng | Chép lại nội dung chữ của tài liệu 4 câu hỏi và mục tiêu.</td></tr><tr><td class="nm"><span>Việc cần xác nhận</span></td><td>17 dòng | Checklist đề xuất, đơn vị phụ trách dự kiến, trạng thái, hạn và kết quả.</td></tr></table></div></div>
+<div class="blk"><h4 class="bh">QUY ƯỚC</h4><div class="tw"><table class="dt kv2"><tr><td class="nm"><span class="lgd lg-ok"></span>Có căn cứ trực tiếp</td><td>Tài liệu khảo sát hoặc màn hình demo thể hiện rõ nội dung liên quan; không phải nghiệm thu.</td></tr><tr><td class="nm"><span class="lgd lg-part"></span>Có căn cứ một phần</td><td>Có thông tin liên quan nhưng còn thiếu điều kiện, thao tác hoặc kiểm thử.</td></tr><tr><td class="nm"><span class="lgd lg-no"></span>Chưa đủ căn cứ</td><td>Chưa thấy màn hình đủ để xác nhận khả năng/phạm vi; cần đối chiếu lời thoại hoặc test.</td></tr><tr><td class="nm"><span class="lgd lg-blue"></span>Màu xanh dương</td><td>Ô người dùng có thể cập nhật ở sheet Việc cần xác nhận. Ưu tiên/phụ trách do người lập đề xuất, không phải quyết định cuộc họp.</td></tr></table></div></div></section><section id="yc" class="sec"><div class="sh"><span class="num">01</span><h3>01  |  MA TRẬN YÊU CẦU VIETCAN</h3></div><p class="sub">Yêu cầu được tách từ tài liệu khảo sát hiển thị trong video; nội dung đáp ứng từ màn hình demo, không coi là cam kết.</p><p class="src">Nguồn: Demo AMIS KHO - VIETCAN.mp4 | Mốc thời gian tính từ đầu video | Mọi đánh giá/đề xuất cần xác nhận lại từ VIETCAN.</p><div class="rqs"><article class="rq">
+<div class="rq-top"><span class="rid">YC-01</span><span class="mod">Giải pháp / phạm vi</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Tư vấn sự khác biệt giữa AMIS Kho hàng và Kho trong AMIS Kế toán để xác định giá trị bổ sung.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Đang sử dụng phân hệ Kho của AMIS Kế toán; muốn dùng AMIS Kho hàng.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Tài liệu nêu nghiệp vụ ký gửi, điều chuyển, đối soát cơ bản tương tự kế toán; điểm nổi bật là cảnh báo hạn dùng 6/12 tháng. Demo thêm sơ đồ kho, phân quyền, hoạt động kho, giao hàng, báo cáo.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-02</span><span class="mod">Vận hành / phân quyền</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Định hướng vận hành để thủ kho có thể trực tiếp xử lý nhập/xuất, tách trách nhiệm khỏi kế toán.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Có thủ kho riêng nhưng thủ kho chưa trực tiếp thao tác trên phần mềm; kế toán nhập liệu và cập nhật tồn.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Màn hình AMIS Kho có vai trò Quản trị kho hàng, thiết lập phân quyền theo kho, lệnh/phiếu nhập xuất và liên kết kế toán. Việc chuyển giao trách nhiệm chưa được xác nhận.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-03</span><span class="mod">Kho ký gửi bệnh viện</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Tiếp tục theo dõi hàng ký gửi, tồn kho riêng theo từng bệnh viện.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Có nhiều kho ký gửi tại bệnh viện; hiện mỗi bệnh viện được khai báo thành một kho riêng trên AMIS Kế toán.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Tài liệu tư vấn tối ưu là quản lý mỗi bệnh viện theo danh mục kho/một mã kho. Màn hình danh mục kho và báo cáo tồn nhiều kho được trình bày.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-04</span><span class="mod">Kho ký gửi bệnh viện</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Có thể dùng vị trí lưu trữ thay cho việc tạo kho riêng từng bệnh viện không? Phương án nào phù hợp hơn?</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Đang khai báo mỗi bệnh viện là một kho.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Tài liệu tư vấn: mỗi bệnh viện một mã kho; vị trí dùng quản lý hàng trong kho thực tế. Demo sơ đồ kho, thêm vị trí và xem tồn theo vị trí. Đây là tư vấn, không phải phương án đã chốt.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-05</span><span class="mod">Kho ký gửi bệnh viện</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Theo dõi hàng ký gửi và luân chuyển giữa các kho.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Hàng nằm ở các kho ký gửi bệnh viện.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Tài liệu nhận định tính chất nghiệp vụ cơ bản tương tự kế toán. Demo yêu cầu điều chuyển, phiếu điều chuyển, xử lý chênh lệch và luồng sang AMIS Kế toán.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-06</span><span class="mod">Kho ký gửi bệnh viện</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Đối soát tồn kho ký gửi theo bệnh viện.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Có nhu cầu đối soát tồn ở nhiều bệnh viện.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Báo cáo tổng hợp tồn nhiều kho, tổng hợp nhập xuất tồn trên nhiều kho, thẻ kho và đối chiếu chênh lệch điều chuyển nội bộ có trên danh mục báo cáo.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-07</span><span class="mod">Truy xuất hàng hóa</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Quản lý hàng hóa theo số lô.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Hiện chưa sử dụng mã vạch khi nhập xuất.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Phiếu nhập/xuất có cột số lô; cấu hình tự động tách dòng theo số lô/hạn sử dụng khi không đủ tồn; có báo cáo tổng hợp/chi tiết và thẻ kho theo lô, hạn dùng.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-08</span><span class="mod">Truy xuất hàng hóa</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Ghi nhận và truy xuất hạn sử dụng từng lô.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Cần quản lý hàng theo hạn sử dụng.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Phiếu/lệnh nhập xuất có trường hạn sử dụng; thẻ kho theo số lô, hạn sử dụng được mở thực tế.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-09</span><span class="mod">Truy xuất hàng hóa</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Theo dõi serial của hàng hóa theo nghiệp vụ nhập/xuất/điều chuyển.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Cần quản lý serial.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">theo dõi theo số serial được</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-10</span><span class="mod">Truy xuất hàng hóa</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Ghi nhận mã quy cách trên danh mục hàng, giao dịch và báo cáo.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Cần quản lý mã quy cách.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Màn hình danh mục VTHH có mục Mã quy cách; chứng từ có cột mã quy cách; báo cáo tồn theo mã quy cách và mẫu phiếu xuất kiêm bảo hành có mã quy cách.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-11</span><span class="mod">Cảnh báo hạn dùng</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Nhận diện hàng sắp hết hạn, ưu tiên xử lý trước khi quá hạn.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Cần theo dõi hàng cận hạn để ưu tiên luân chuyển/xuất bán.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Thiết lập nhắc nhở thông minh có cảnh báo sắp hết hạn và quá hạn; dashboard có hàng sắp hết hạn/quá hạn; thiết lập phương pháp xuất kho và tách dòng theo lô/HSD.</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-12</span><span class="mod">Cảnh báo hạn dùng</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Thiết lập mốc cảnh báo hạn sử dụng phù hợp với hàng của VIETCAN.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Tài liệu tư vấn cảnh báo số ngày hết hạn 6 tháng/12 tháng là điểm nổi bật của Kho hàng so với Kế toán.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Đáp ứng cảnh báo hạn sử dụng theo 6 tháng, 12 tháng</div></div>
+</div></article><article class="rq">
+<div class="rq-top"><span class="rid">YC-13</span><span class="mod">Định mức tồn kho</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><h4>Cảnh báo tồn kho dưới ngưỡng tối thiểu và hỗ trợ lập kế hoạch bổ sung hàng.</h4><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Cần cảnh báo khi tồn kho sắp hết để chủ động mua hàng.</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Dashboard hiển thị tồn dưới tối thiểu và vượt tối đa; màn hình nhắc nhở có cảnh báo tồn dưới tối thiểu; thiết lập có tùy chọn theo dõi định mức theo kho và tab định mức tồn kho ở VTHH. Màn hình demo cảnh báo dưới tối thiểu đang tắt.</div></div>
+</div></article><article class="rq r-no">
+<div class="rq-top"><span class="mod">Cảnh bảo chuyển nội bộ</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Nhu cầu / câu hỏi VIETCAN</div><div class="ctx"><b>Hiện trạng / bối cảnh:</b> Khi chuyển nội bộ nếu hàng lưu không quá 18 tháng thì hệ thống cảnh báo</div></div>
+ <div class="box ans"><div class="tag">Tư vấn / đáp ứng nhìn thấy trong video</div><div class="txt big">Không đáp ứng</div></div>
+</div></article></div></section><section id="demo" class="sec"><div class="sh"><span class="num">02</span><h3>02  |  NHẬT KÝ NỘI DUNG DEMO</h3></div><p class="sub">Các nội dung màn hình theo mốc video. Một số nội dung được chia nhỏ theo tính năng để không bỏ sót; không tự quy thành yêu cầu khách hàng.</p><p class="src">Nguồn: Demo AMIS KHO - VIETCAN.mp4 | Mốc thời gian tính từ đầu video | Mọi đánh giá/đề xuất cần xác nhận lại từ VIETCAN.</p><div class="note"><b>Ghi chú / giới hạn chung</b> (áp dụng cho 37/55 mục không có ghi chú riêng): Dữ liệu và cấu hình trên môi trường demo, không phải cấu hình của VIETCAN.</div>
+<ol class="dms"><li class="dm">
+<div class="dm-l"><span class="rid">DM-01</span><span class="time">00:00:10–00:00:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Tổng quan</span><h4>Slide AMIS Kho hàng</h4></div>
+ <p>Slide giới thiệu AMIS Kho hàng và sơ đồ các nghiệp vụ/kết nối.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình trình bày</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-02</span><span class="time">00:00:30–00:03:15</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Khảo sát</span><h4>Tài liệu VIỆT CAN KHO HÀNG</h4></div>
+ <p>Hiện trạng AMIS Kế toán; thủ kho riêng; nhiều kho ký gửi tại bệnh viện; yêu cầu lô, HSD, serial, mã quy cách; cận hạn, tồn thấp.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Tài liệu khảo sát</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01–YC-14</span></span></div>
+ <div class="dnote">⚠ Xem sheet Nội dung khảo sát để đọc nội dung tài liệu.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-03</span><span class="time">00:03:30–00:06:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Tổng quan</span><h4>Quy trình nghiệp vụ kho</h4></div>
+ <p>Sơ đồ nguồn yêu cầu → quy trình nhập kho, xuất kho, điều chuyển, kiểm kê → đồng bộ AMIS Kế toán; có luồng lệnh/phiếu, kiểm tra chất lượng và giao hàng.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Sơ đồ quy trình</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01</span><span class="rid sm">YC-02</span><span class="rid sm">YC-05</span></span></div>
+ <div class="dnote">⚠ Sơ đồ mô tả khả năng; chưa chứng minh đồng bộ thành công trên VIETCAN.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-04</span><span class="time">00:06:00–00:06:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Bàn làm việc</span><h4>Theo dõi công việc kho</h4></div>
+ <p>Bàn làm việc hiển thị nhóm lệnh nhập kho, lệnh xuất kho, đơn đặt hàng với các trạng thái và số lượng.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh sách</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-05</span><span class="time">00:06:30–00:07:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Tổng quan</span><h4>Dashboard tồn kho</h4></div>
+ <p>Bốn nhóm: tồn dưới tối thiểu, vượt tối đa, hàng sắp hết hạn, hàng quá hạn.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thực tế</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-11</span><span class="rid sm">YC-13</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-06</span><span class="time">00:07:00–00:07:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Danh mục</span><h4>Vật tư hàng hóa</h4></div>
+ <p>Danh sách mã, tên hàng, tính chất, đơn vị tính chính, nhóm VTHH, số lượng tồn và mô tả.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh sách</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-10</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-07</span><span class="time">00:07:30–00:08:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Quản lý kho</span><h4>Danh sách kho</h4></div>
+ <p>Danh sách kho theo mã/tên kho, chi nhánh, trạng thái và thông tin kho.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh sách</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-03</span><span class="rid sm">YC-04</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-08</span><span class="time">00:08:00–00:09:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Quản lý kho</span><h4>Thêm sơ đồ kho</h4></div>
+ <p>Thêm sơ đồ theo kho và tên sơ đồ, lưu và thiết lập.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-04</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-09</span><span class="time">00:08:30–00:09:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Quản lý kho</span><h4>Thiết lập sơ đồ và vị trí</h4></div>
+ <p>Giao diện bố trí sơ đồ; thêm vị trí vật tư, hàng hóa; mã vị trí, tên vị trí, thông tin lưu trữ, hàng hóa được phép lưu trữ.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-04</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-10</span><span class="time">00:09:30–00:10:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Quản lý kho</span><h4>Theo dõi hàng hóa tại vị trí</h4></div>
+ <p>Sơ đồ kho, danh sách vị trí, hàng hóa tại vị trí; lựa chọn vị trí trên sơ đồ.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thực tế</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-04</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-11</span><span class="time">00:10:00–00:11:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Báo cáo</span><h4>Chi tiết tồn kho theo vị trí</h4></div>
+ <p>Mở báo cáo chi tiết tồn theo vị trí, hộp chọn tham số/danh sách mặt hàng.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-04</span><span class="rid sm">YC-06</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-12</span><span class="time">00:12:00–00:12:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Điều chuyển</span><h4>Yêu cầu điều chuyển</h4></div>
+ <p>Danh sách yêu cầu điều chuyển, ngày, lý do, phương tiện, chi nhánh; chi tiết SL yêu cầu, điều chuyển, thực nhận.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh sách</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-05</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-13</span><span class="time">00:13:30–00:14:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Nhập kho</span><h4>Luồng nhập kho</h4></div>
+ <p>AMIS Mua hàng → đơn mua hàng → lệnh nhập kho → phiếu nhập kho → AMIS Kế toán; yêu cầu nhập kho từ AMIS Sản xuất; đề nghị nhập kho hàng trả lại từ AMIS CRM; sơ đồ liên kết AMIS Quy trình.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Sơ đồ quy trình</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01</span><span class="rid sm">YC-02</span></span></div>
+ <div class="dnote">⚠ Trạng thái kết nối thể hiện trên môi trường demo; không suy ra hệ thống VIETCAN.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-14</span><span class="time">00:14:30–00:15:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Nhập kho</span><h4>Phiếu nhập kho mua hàng</h4></div>
+ <p>Mở phiếu nhập kho mua hàng: đơn hàng, nhà cung cấp, kho nhập, ngày, tham chiếu, diễn giải; dòng hàng có mã quy cách, ĐVT, SL nhập, số lô, hạn dùng, ngày sản xuất.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình chứng từ</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-10</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-15</span><span class="time">00:15:30–00:16:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Nhập kho</span><h4>Danh sách đơn mua hàng</h4></div>
+ <p>Danh sách đơn mua hàng và trạng thái giao; xem chi tiết hàng, số lượng yêu cầu/đã lập lệnh/đã nhập.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh sách</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-16</span><span class="time">00:16:30–00:17:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Nhập kho</span><h4>Lệnh nhập kho mua hàng</h4></div>
+ <p>Lập lệnh nhập từ đơn mua; chọn kho, người thực hiện, ngày, chi tiết hàng, SL yêu cầu và SL nhập; có lưu/hoàn thành.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-17</span><span class="time">00:18:00–00:18:30; 00:20:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Xuất kho</span><h4>Luồng xuất kho</h4></div>
+ <p>AMIS Bán hàng → đơn đặt hàng → lệnh xuất kho → phiếu xuất kho → AMIS Kế toán; yêu cầu xuất kho từ AMIS Sản xuất và AMIS Quy trình.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Sơ đồ quy trình</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01</span><span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-18</span><span class="time">00:19:00–00:19:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Phân quyền theo kho</h4></div>
+ <p>Thiết lập phân quyền theo kho: Có.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span><span class="rid sm">YC-03</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-19</span><span class="time">00:19:00–00:19:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Nhập/xuất nhiều bước, quản lý chất lượng</h4></div>
+ <p>Tùy chọn quy trình nhập kho nhiều bước; xuất kho nhiều bước; quản lý chất lượng khi nhập/xuất. Các tùy chọn này đang hiển thị Không trong demo.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-20</span><span class="time">00:19:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Phân công công việc</h4></div>
+ <p>Tùy chọn phân công xử lý đơn hàng bán theo từng nhân viên kho; demo đang Không.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-21</span><span class="time">00:19:00–00:19:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Tiếp nhận lệnh xuất kho</h4></div>
+ <p>Tùy chọn tiếp nhận lệnh xuất kho; sau tiếp nhận chuyển trạng thái Đã tiếp nhận, hệ thống khác không thể thu hồi chứng từ liên quan theo mô tả màn hình.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-22</span><span class="time">00:20:30–00:21:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Xuất kho</span><h4>Yêu cầu xuất kho sản xuất</h4></div>
+ <p>Mở yêu cầu xuất kho: số phiếu, người yêu cầu, ngày, kho, diễn giải và hàng cần xuất.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình chứng từ</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ <div class="dnote">⚠ Nghiệp vụ sản xuất được demo, không thấy yêu cầu sản xuất của VIETCAN.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-23</span><span class="time">00:21:30–00:23:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Xuất kho</span><h4>Lệnh xuất kho sản xuất</h4></div>
+ <p>Lập lệnh xuất kho; thông tin kho, người nhận/thực hiện, hạn xuất, tham chiếu; nhập số lượng, chọn số lô/HSD; thêm dòng hoặc hoàn thành.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-11</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-24</span><span class="time">00:23:30–00:24:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Nguồn sinh lệnh nhập/xuất</h4></div>
+ <p>Tùy chọn sinh lệnh nhập từ yêu cầu nhập; lệnh xuất bán từ đơn đặt hàng theo phương pháp tự động; lệnh xuất sản xuất/trả mua/xuất khác từ yêu cầu xuất kho theo phương pháp tự động.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-25</span><span class="time">00:24:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Số lượng còn lại khi sinh lệnh</h4></div>
+ <p>Ngầm định SL yêu cầu trên lệnh nhập theo SL còn lại chưa nhập; lệnh xuất theo SL còn lại chưa xuất.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-26</span><span class="time">00:24:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Tự tách dòng hàng theo lô/HSD</h4></div>
+ <p>Tự động tách dòng hàng hóa theo số lô, hạn sử dụng khi không đủ tồn lúc lập lệnh xuất kho; áp dụng với dòng lấy từ đơn đặt hàng hoặc yêu cầu xuất kho. Demo hiển thị Có.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-11</span></span></div>
+ <div class="dnote">⚠ Cần kiểm thử thứ tự chọn lô trên dữ liệu thật.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-27</span><span class="time">00:24:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Phê duyệt và tự tạo phiếu</h4></div>
+ <p>Có tùy chọn phê duyệt lệnh nhập/xuất; tự tạo phiếu nhập/xuất khi hoàn thành lệnh. Demo không bật phê duyệt; cấu hình tạo 1 phiếu nhập từ 1 lệnh nhập.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-28</span><span class="time">00:24:30–00:26:30; 00:33:30–00:35:30; 00:42:00–00:43:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Xuất kho</span><h4>Phiếu xuất kho bán hàng</h4></div>
+ <p>Danh sách và chi tiết phiếu xuất bán; mã đối tượng, người nhận, địa chỉ giao, kho, chi nhánh, diễn giải, tham chiếu, dòng hàng và SL xuất.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình chứng từ</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-10</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-29</span><span class="time">00:24:30–00:25:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Tùy chỉnh</span><h4>Thiết lập giao diện chứng từ</h4></div>
+ <p>Mở thiết lập giao diện các cột hiển thị trên phiếu xuất kho, chọn thuộc tính/cột.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span><span class="rid sm">YC-10</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-30</span><span class="time">00:26:30–00:28:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Điều chuyển</span><h4>Lập phiếu điều chuyển</h4></div>
+ <p>Phiếu điều chuyển gồm kho xuất, kho nhập, chi nhánh, địa chỉ, lý do, người vận chuyển/ phương tiện; chi tiết vị trí đi/đến, mã quy cách, SL điều chuyển, tỷ lệ chuyển đổi; chọn lô/HSD.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-03</span><span class="rid sm">YC-05</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-10</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-31</span><span class="time">00:28:00–00:30:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Điều chuyển</span><h4>Quy trình điều chuyển và chênh lệch</h4></div>
+ <p>Sơ đồ yêu cầu điều chuyển → phiếu điều chuyển → AMIS Kế toán; có xử lý chênh lệch điều chuyển.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Sơ đồ quy trình</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-05</span><span class="rid sm">YC-06</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-32</span><span class="time">00:30:30–00:31:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Khảo sát</span><h4>Đối chiếu tài liệu khảo sát</h4></div>
+ <p>Quay lại tài liệu VIỆT CAN KHO HÀNG, phần vai trò thủ kho/kế toán và các câu hỏi ban đầu.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Tài liệu khảo sát</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-33</span><span class="time">00:31:30–00:33:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Lắp ráp, tháo dỡ</span><h4>Lệnh lắp ráp/tháo dỡ</h4></div>
+ <p>Danh sách lệnh lắp ráp/tháo dỡ, kho xuất/nhập, phiếu xuất/nhập liên quan, SL yêu cầu và SL nhập; xem lệnh tháo dỡ và thành phần.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình chứng từ</span><span><b>Liên quan mã YC:</b> <span class="empty">—</span></span></div>
+ <div class="dnote">⚠ Chỉ ghi nhận demo; chưa xác nhận VIETCAN cần nghiệp vụ này.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-34</span><span class="time">00:35:30–00:36:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Kiểm kê</span><h4>Quy trình kiểm kê</h4></div>
+ <p>Sơ đồ AMIS Quy trình → yêu cầu kiểm kê → phiếu kiểm kê → xử lý chênh lệch sau kiểm kê → AMIS Kế toán.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Sơ đồ quy trình</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-06</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-35</span><span class="time">00:36:30–00:37:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Giao hàng</span><h4>Giao hàng tự vận chuyển</h4></div>
+ <p>Danh sách lệnh giao hàng tự vận chuyển, số lệnh, phương tiện, biển số, người giao, ghi chú; màn hình lệnh giao hàng có bản đồ.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình chứng từ</span><span><b>Liên quan mã YC:</b> <span class="empty">—</span></span></div>
+ <div class="dnote">⚠ Chưa xác nhận nhu cầu giao hàng tự vận chuyển của VIETCAN.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-36</span><span class="time">00:37:30–00:38:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Giao hàng</span><h4>Điều phối giao hàng</h4></div>
+ <p>Màn hình chọn đơn hàng, xác nhận lệnh điều phối, thông tin thời gian, phương tiện, người giao, kho xuất và số đơn giao.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="empty">—</span></span></div>
+ <div class="dnote">⚠ Chưa xác nhận phạm vi điều phối giao hàng.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-37</span><span class="time">00:38:30–00:39:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Giao hàng</span><h4>Đơn hàng qua đơn vị vận chuyển</h4></div>
+ <p>Tab giao hàng qua đơn vị vận chuyển; màn hình chưa có lệnh giao hàng. Tab phương tiện vận chuyển cũng hiện trên giao diện.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh sách</span><span><b>Liên quan mã YC:</b> <span class="empty">—</span></span></div>
+ <div class="dnote">⚠ Không có căn cứ đã chạy thử kết nối vận chuyển.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-38</span><span class="time">00:39:00–00:40:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Báo cáo</span><h4>Thẻ kho theo số lô, hạn sử dụng</h4></div>
+ <p>Mở báo cáo thực tế, nhóm theo mã hàng, lô/HSD; có số tồn đầu kỳ, cộng cuối kỳ, số chứng từ nhập/xuất, ngày, số lượng.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình báo cáo</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-06</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-39</span><span class="time">00:40:30–00:41:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Báo cáo</span><h4>Theo dõi thực hiện</h4></div>
+ <p>Nhóm báo cáo tình hình thực hiện đơn mua hàng, phiếu yêu cầu xuất kho, đơn đặt hàng.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh mục</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-40</span><span class="time">00:43:30–00:44:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Nhắc nhở</span><h4>Tồn thấp, tồn cao, chậm luân chuyển</h4></div>
+ <p>Thiết lập nhắc nhở thông minh có cảnh báo tồn dưới tối thiểu, vượt tối đa, hàng chậm luân chuyển; trạng thái demo: Không.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-11</span><span class="rid sm">YC-13</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-41</span><span class="time">00:44:00–00:44:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Nhắc nhở</span><h4>Hàng sắp hết hạn và đã quá hạn</h4></div>
+ <p>Cảnh báo sắp hết hạn: Có (cảnh báo trước hạn 6 tháng); cảnh báo quá hạn: Không.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-11</span><span class="rid sm">YC-12</span></span></div>
+ <div class="dnote">⚠ 12 tháng xuất hiện trong tài liệu khảo sát, chưa kiểm chứng trên thiết lập.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-42</span><span class="time">00:44:00–00:44:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Nhắc nhở</span><h4>Cảnh báo liên quan đơn hàng</h4></div>
+ <p>Tùy chọn đơn hàng quá hạn giữ hàng và tồn không đủ tại ngày yêu cầu có hàng cho đơn hàng bán; demo Không.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-13</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-43</span><span class="time">00:45:00–00:51:00; 00:54:00; 00:57:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Tổng quan</span><h4>Dashboard cảnh báo</h4></div>
+ <p>Hiển thị danh sách tồn dưới tối thiểu, tồn vượt tối đa, hàng hóa sắp hết hạn trong 5 ngày, hàng quá hạn; tên hàng, kho, SL tồn, định mức hoặc lô/hạn/SL.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thực tế</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-11</span><span class="rid sm">YC-12</span><span class="rid sm">YC-13</span></span></div>
+ <div class="dnote">⚠ Mốc 5 ngày trên dashboard và mốc 6 tháng trong nhắc nhở là hai nội dung nhìn thấy; chưa xác minh cách liên hệ giữa chúng.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-44</span><span class="time">00:51:30–00:53:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">CRM</span><h4>Màn hình AMIS CRM</h4></div>
+ <p>Chuyển sang AMIS CRM, màn hình chính và hồ sơ/cơ hội có các chỉ tiêu và hàng hóa liên quan.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thực tế</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01</span></span></div>
+ <div class="dnote">⚠ Không xác nhận yêu cầu CRM mới hoặc đồng bộ dữ liệu thành công.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-45</span><span class="time">00:55:00–00:56:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Danh mục thiết lập/tiện ích</h4></div>
+ <p>Menu có người dùng &amp; phân quyền, trường mở rộng, quy tắc đánh số, báo cáo/chứng từ, thông báo, nhật ký truy cập, nhắc nhở thông minh, khóa sổ kho, phục hồi chứng từ đã xóa, xử lý tồn âm và kết nối.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh mục</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-46</span><span class="time">00:56:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Phương pháp xuất kho</h4></div>
+ <p>Thiết lập phương pháp xuất kho chung và ngầm định; danh mục VTHH sau đó hiển thị FIFO cho một mã hàng.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-11</span></span></div>
+ <div class="dnote">⚠ Chưa đủ căn cứ xác nhận phương pháp FEFO vận hành thực tế; cần kiểm thử.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-47</span><span class="time">00:56:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Thiết lập</span><h4>Kiểm soát tồn và số lượng</h4></div>
+ <p>Cho phép xuất quá SL tồn; tùy chọn cảnh báo xuất quá tồn khả dụng, thực nhập/thực xuất quá SL yêu cầu và thực nhập nhỏ hơn yêu cầu; cấu hình cảnh báo và có cho lưu xuất hiện.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-02</span><span class="rid sm">YC-13</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-48</span><span class="time">00:56:00–00:58:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Danh mục</span><h4>Định mức tồn theo kho</h4></div>
+ <p>Tùy chọn theo dõi tồn tối thiểu/tối đa theo kho (demo đang Không); danh mục VTHH có tab Định mức tồn kho.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thiết lập</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-13</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-49</span><span class="time">00:58:00–00:58:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Danh mục</span><h4>Thông tin vật tư hàng hóa</h4></div>
+ <p>Mở sửa VTHH: tính chất, phương pháp xuất kho FIFO, nhóm, mô tả, diễn giải mua/bán, bảo hành, nguồn gốc; tab định mức, NCC, thông tin ngầm định.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-10</span><span class="rid sm">YC-11</span><span class="rid sm">YC-13</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-50</span><span class="time">00:58:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Danh mục</span><h4>Mã quy cách và thuộc tính hàng</h4></div>
+ <p>Các nhóm mở rộng: Đơn vị chuyển đổi, Mã quy cách, Công thức tính số lượng, Thông tin giá, Thông tin bổ sung.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh mục</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-09</span><span class="rid sm">YC-10</span></span></div>
+ <div class="dnote">⚠ Không đồng nhất mã quy cách với serial nếu chưa kiểm chứng.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-51</span><span class="time">00:59:00; 01:02:00–01:03:00</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Báo cáo</span><h4>Hệ thống báo cáo quản trị</h4></div>
+ <p>Danh mục báo cáo tổng hợp, chi tiết, đối chiếu; có báo cáo nhiều kho, lô/HSD, vị trí, mã quy cách, công trình, trạng thái lưu kho, nhập xuất tồn và thẻ kho.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình danh mục</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-03</span><span class="rid sm">YC-04</span><span class="rid sm">YC-06</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-10</span></span></div>
+ <div class="dnote">⚠ Xem sheet Báo cáo để có danh sách tên báo cáo riêng.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-52</span><span class="time">01:00:00–01:01:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">AMIS Kế toán</span><h4>Đối chiếu báo cáo Kho trong Kế toán</h4></div>
+ <p>Chuyển sang phân hệ Kho của AMIS Kế toán, danh mục báo cáo và mở báo cáo Tổng hợp tồn kho theo nhóm VTHH có số lượng/giá trị.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình báo cáo</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01</span><span class="rid sm">YC-06</span></span></div>
+ <div class="dnote">⚠ Chỉ là thao tác minh họa trên hệ thống demo, chưa chứng minh chênh lệch tính năng đầy đủ.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-53</span><span class="time">01:04:00–01:05:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Chứng từ</span><h4>In phiếu xuất kho kiêm bảo hành</h4></div>
+ <p>Mở phiếu xuất bán và xem bản in “Phiếu xuất kho kiêm bảo hành (Mã quy cách)”; thông tin người mua, đơn vị, địa chỉ, lý do, kho, dòng hàng và chữ ký.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình bản in</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-10</span></span></div>
+ 
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-54</span><span class="time">01:05:30–01:06:30</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Chứng từ</span><h4>Sửa mẫu phiếu xuất kho</h4></div>
+ <p>Mở giao diện sửa mẫu Phiếu xuất kho kiêm bảo hành (Mã quy cách), thay đổi thông tin hiển thị và cột như STT, mã hàng, tên hàng, ĐVT, bảo hành, mã quy cách, số lượng.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thao tác</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-10</span></span></div>
+ <div class="dnote">⚠ Cần xin mẫu thực tế nếu VIETCAN có yêu cầu in riêng.</div>
+</div></li><li class="dm">
+<div class="dm-l"><span class="rid">DM-55</span><span class="time">01:07:00–01:08:29</span></div>
+<div class="dm-r">
+ <div class="dm-h"><span class="grp">Kết thúc</span><h4>Quay lại quy trình nhập kho</h4></div>
+ <p>Xem lại phiếu xuất kho bán hàng và màn hình quy trình nhập kho. Không có kết luận bằng văn bản nhìn thấy trên khung hình cuối.</p>
+ <div class="dm-m"><span><b>Loại bằng chứng:</b> Màn hình thực tế</span><span><b>Liên quan mã YC:</b> <span class="rid sm">YC-01</span><span class="rid sm">YC-02</span></span></div>
+ <div class="dnote">⚠ Không suy ra quyết định cuối cuộc họp hoặc cam kết thương mại từ hình ảnh.</div>
+</div></li></ol></section><section id="bc" class="sec"><div class="sh"><span class="num">03</span><h3>03  |  DANH MỤC BÁO CÁO</h3></div><p class="sub">Danh mục báo cáo có thể đọc từ video; mục đích áp dụng là diễn giải của người lập, không phải yêu cầu mới do khách phát biểu.</p><p class="src">Nguồn: Demo AMIS KHO - VIETCAN.mp4 | Mốc thời gian tính từ đầu video | Mọi đánh giá/đề xuất cần xác nhận lại từ VIETCAN.</p><div class="note"><b>Ghi chú chung</b> (áp dụng cho 24/25 báo cáo không có ghi chú riêng): Có tên trong danh mục; chưa kiểm thử trên dữ liệu VIETCAN.</div>
+<div class="tw"><table class="dt bc"><thead><tr><th>Mã BC</th><th>Tên báo cáo</th><th>Mục đích đối chiếu gợi ý</th><th>Bằng chứng</th><th>Mốc video</th><th>Liên quan mã YC</th><th>Ghi chú</th></tr></thead><tbody><tr class="grp"><td colspan="7">Nhóm báo cáo: Báo cáo tổng hợp tồn kho</td></tr><tr><td><span class="rid sm">BC-01</span></td><td class="b">Tổng hợp tồn kho</td><td>Xem tổng tồn hàng</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-06</span><span class="rid sm">YC-13</span></td><td></td></tr><tr><td><span class="rid sm">BC-02</span></td><td class="b">Tổng hợp tồn kho theo thời gian</td><td>Xem tồn theo kỳ/thời gian</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-03</span></td><td class="b">Tổng hợp tồn kho theo mã quy cách</td><td>Xem tồn theo quy cách</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-10</span></td><td></td></tr><tr><td><span class="rid sm">BC-04</span></td><td class="b">Tổng hợp tồn kho theo công trình</td><td>Theo dõi tồn gắn công trình</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="empty">—</span></td><td></td></tr><tr><td><span class="rid sm">BC-05</span></td><td class="b">Tổng hợp tồn kho theo nhiều tiêu chí</td><td>Tổng hợp nhiều chiều</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-06</span></td><td class="b">Tổng hợp tồn trên nhiều kho (dạng bảng chéo)</td><td>So sánh tồn giữa kho tổng và các kho bệnh viện</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-03</span><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-07</span></td><td class="b">Tổng hợp tồn kho theo số lô, hạn dùng</td><td>Theo dõi lô và HSD</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span><span class="rid sm">YC-11</span></td><td></td></tr><tr><td><span class="rid sm">BC-08</span></td><td class="b">Tổng hợp tồn kho theo vị trí</td><td>Theo dõi tồn theo vị trí vật lý</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-04</span></td><td></td></tr><tr><td><span class="rid sm">BC-09</span></td><td class="b">Tổng hợp tồn kho theo trạng thái lưu kho</td><td>Theo dõi trạng thái lưu kho</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-10</span></td><td class="b">Tổng hợp nhập xuất tồn trên nhiều kho</td><td>Đối soát biến động theo bệnh viện/kho</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-03</span><span class="rid sm">YC-05</span><span class="rid sm">YC-06</span></td><td></td></tr><tr class="grp"><td colspan="7">Nhóm báo cáo: Báo cáo chi tiết kho</td></tr><tr><td><span class="rid sm">BC-11</span></td><td class="b">Chi tiết tồn kho</td><td>Tra chi tiết tồn</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-12</span></td><td class="b">Chi tiết tồn kho theo số lô, hạn dùng</td><td>Tra từng lô/HSD</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span></td><td></td></tr><tr><td><span class="rid sm">BC-13</span></td><td class="b">Chi tiết tồn kho theo vị trí</td><td>Tra tồn chi tiết tại vị trí</td><td><span class="chip ok">Đã mở chọn tham số</span></td><td class="time">00:10:00–00:10:30</td><td><span class="rid sm">YC-04</span></td><td></td></tr><tr><td><span class="rid sm">BC-14</span></td><td class="b">Bảng kê chứng từ nhập xuất</td><td>Kiểm tra chứng từ phát sinh</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-05</span><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-15</span></td><td class="b">Thẻ kho (số lô, hạn sử dụng)</td><td>Theo dõi nhập/xuất/tồn từng lô và HSD</td><td><span class="chip ok">Đã mở báo cáo</span></td><td class="time">00:39:00–00:40:30</td><td><span class="rid sm">YC-06</span><span class="rid sm">YC-07</span><span class="rid sm">YC-08</span></td><td></td></tr><tr><td><span class="rid sm">BC-16</span></td><td class="b">Chi tiết tồn kho theo nhiều tiêu chí</td><td>Tra chi tiết theo các chiều dữ liệu</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-17</span></td><td class="b">Chi tiết tồn kho theo mã quy cách</td><td>Tra theo mã quy cách</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-10</span></td><td></td></tr><tr><td><span class="rid sm">BC-18</span></td><td class="b">Chi tiết tồn kho theo công trình</td><td>Tra tồn theo công trình</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="empty">—</span></td><td></td></tr><tr><td><span class="rid sm">BC-19</span></td><td class="b">Bảng kê chứng từ nhập xuất (chi tiết theo hàng hóa)</td><td>Đối chiếu biến động theo từng mặt hàng</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-05</span><span class="rid sm">YC-06</span></td><td></td></tr><tr><td><span class="rid sm">BC-20</span></td><td class="b">Thẻ kho</td><td>Theo dõi lịch sử phát sinh kho</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:11:00; 00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-06</span></td><td></td></tr><tr class="grp"><td colspan="7">Nhóm báo cáo: Báo cáo đối chiếu</td></tr><tr><td><span class="rid sm">BC-21</span></td><td class="b">Đối chiếu chênh lệch điều chuyển nội bộ</td><td>Kiểm tra chênh lệch giữa kho xuất/nhập</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:59:00; 01:02:00–01:03:00</td><td><span class="rid sm">YC-05</span><span class="rid sm">YC-06</span></td><td></td></tr><tr class="grp"><td colspan="7">Nhóm báo cáo: Theo dõi thực hiện</td></tr><tr><td><span class="rid sm">BC-22</span></td><td class="b">Tình hình thực hiện đơn mua hàng</td><td>Theo dõi nhập hàng theo đơn mua</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:41:00</td><td><span class="rid sm">YC-02</span></td><td></td></tr><tr><td><span class="rid sm">BC-23</span></td><td class="b">Tình hình thực hiện phiếu yêu cầu xuất kho</td><td>Theo dõi đáp ứng yêu cầu xuất</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:41:00</td><td><span class="rid sm">YC-02</span></td><td></td></tr><tr><td><span class="rid sm">BC-24</span></td><td class="b">Tình hình thực hiện đơn đặt hàng</td><td>Theo dõi đáp ứng đơn bán</td><td><span class="chip neutral">Danh mục</span></td><td class="time">00:41:00</td><td><span class="rid sm">YC-02</span></td><td></td></tr><tr class="grp"><td colspan="7">Nhóm báo cáo: AMIS Kế toán</td></tr><tr><td><span class="rid sm">BC-25</span></td><td class="b">Tổng hợp tồn kho theo nhóm VTHH</td><td>So sánh báo cáo hiện hữu, số lượng và giá trị theo nhóm hàng</td><td><span class="chip ok">Đã mở báo cáo</span></td><td class="time">01:00:00–01:01:30</td><td><span class="rid sm">YC-01</span><span class="rid sm">YC-06</span></td><td><span class="dnote">⚠ Báo cáo thuộc AMIS Kế toán, không phải AMIS Kho hàng.</span></td></tr></tbody></table></div></section><section id="ks" class="sec"><div class="sh"><span class="num">04</span><h3>04  |  NỘI DUNG TÀI LIỆU KHẢO SÁT</h3></div><p class="sub">Chép lại phần chữ trên màn hình tài liệu “VIỆT CAN KHO HÀNG”; chỉ chuẩn hóa dấu câu/chữ hoa nhẹ. Không phải bản chép lời âm thanh.</p><p class="src">Nguồn: Demo AMIS KHO - VIETCAN.mp4 | Mốc thời gian tính từ đầu video | Mọi đánh giá/đề xuất cần xác nhận lại từ VIETCAN.</p><div class="rqs"><article class="rq">
+<div class="rq-top"><span class="rid">KS-00</span><span class="mod">Mốc video: 00:00:30–00:01:00; 00:03:00</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Mục / câu hỏi</div><h4>Mục tiêu</h4>
+   <div class="tag sm">Nội dung hiện trạng / phản hồi ghi trong tài liệu</div><div class="txt">Bên Vietcan muốn dùng phần “AMIS Kho hàng”. Hiện tại họ đang dùng kho trong Kế toán &gt; cần tư vấn “AMIS Kho hàng” khác gì mới kho trong Kế toán.</div></div>
+ <div class="box ans"><div class="tag">Nội dung tư vấn ghi trong tài liệu</div><div class="txt big"><span class="empty">—</span></div></div>
+</div>
+<div class="refs"><b>Ghi chú:</b> Chép theo màn hình; giữ ý và cách dùng từ của tài liệu.</div></article><article class="rq">
+<div class="rq-top"><span class="rid">KS-01</span><span class="mod">Mốc video: 00:00:30–00:01:00; 00:03:00</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Mục / câu hỏi</div><h4>Hiện tại bên mình đang quản lý kho theo hướng phục vụ kế toán là chính hay có thủ kho vận hành riêng ạ?</h4>
+   <div class="tag sm">Nội dung hiện trạng / phản hồi ghi trong tài liệu</div><div class="txt">Hiện công ty quản lý kho trên phân hệ Kho của AMIS Kế toán. Bên anh có thủ kho vận hành riêng, nhưng hiện thủ kho chưa trực tiếp sử dụng phần mềm; các nghiệp vụ nhập liệu và cập nhật tồn kho do kế toán thực hiện.</div></div>
+ <div class="box ans"><div class="tag">Nội dung tư vấn ghi trong tài liệu</div><div class="txt big"><span class="empty">—</span></div></div>
+</div>
+<div class="refs"><b>Ghi chú:</b> Phần trả lời ghi trong tài liệu khảo sát.</div></article><article class="rq">
+<div class="rq-top"><span class="rid">KS-02</span><span class="mod">Mốc video: 00:00:30–00:03:00</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Mục / câu hỏi</div><h4>Kho mình có nhiều vị trí kệ không ạ?</h4>
+   <div class="tag sm">Nội dung hiện trạng / phản hồi ghi trong tài liệu</div><div class="txt">Công ty có nhiều kho ký gửi tại các bệnh viện. Hiện mỗi bệnh viện được khai báo thành một kho riêng trên AMIS Kế toán. Nhờ em tư vấn giúp liệu có thể quản lý theo vị trí lưu trữ thay cho việc tạo kho riêng cho từng bệnh viện không, và phương án nào phù hợp hơn để theo dõi hàng ký gửi, điều chuyển và đối soát tồn kho?</div></div>
+ <div class="box ans"><div class="tag">Nội dung tư vấn ghi trong tài liệu</div><div class="txt big">Tối ưu nhất vẫn là quản lý kho theo danh mục từng bệnh viện, 1 mã kho. Vị trí chỉ là quản lý vị trí của hàng hóa trong kho thực tế của mình thôi. Còn về phương án theo dõi hàng ký gửi, điều chuyển và đối soát về cơ bản kế toán đang như thế nào thì trên đây sẽ như vậy, không có sự khác biệt đáng kể về tính chất nghiệp vụ.</div></div>
+</div>
+<div class="refs"><b>Ghi chú:</b> Tư vấn ghi trong tài liệu, không phải biên bản chốt phương án.</div></article><article class="rq">
+<div class="rq-top"><span class="rid">KS-03</span><span class="mod">Mốc video: 00:00:30–00:03:00</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Mục / câu hỏi</div><h4>Bên mình có dùng mã vạch khi nhập xuất không?</h4>
+   <div class="tag sm">Nội dung hiện trạng / phản hồi ghi trong tài liệu</div><div class="txt">Hiện bên anh chưa sử dụng mã vạch khi nhập xuất. Tuy nhiên, bên anh cần quản lý hàng hóa theo lô, hạn sử dụng, serial và mã quy cách; đồng thời theo dõi hàng cận hạn để ưu tiên luân chuyển/xuất bán và cảnh báo khi tồn kho sắp hết để chủ động mua hàng.</div></div>
+ <div class="box ans"><div class="tag">Nội dung tư vấn ghi trong tài liệu</div><div class="txt big">Những cái này kế toán quản lý được rồi, về tính năng cảnh báo số ngày hết hạn 6 tháng/12 tháng thì Kho hàng sẽ hơn Kế toán ở phần đó.</div></div>
+</div>
+<div class="refs"><b>Ghi chú:</b> Mốc 6 tháng xuất hiện trong thiết lập ở 00:44:00; 12 tháng chưa thấy cấu hình trực tiếp.</div></article><article class="rq">
+<div class="rq-top"><span class="rid">KS-04</span><span class="mod">Mốc video: 00:00:30–00:03:00; 00:30:30–00:31:30</span></div>
+<div class="rq-b">
+ <div class="box need"><div class="tag">Mục / câu hỏi</div><h4>Có thủ kho riêng hay kế toán kiêm luôn ạ?</h4>
+   <div class="tag sm">Nội dung hiện trạng / phản hồi ghi trong tài liệu</div><div class="txt">Bên anh có thủ kho riêng. Tuy nhiên, do chưa vận hành trực tiếp trên phần mềm nên hiện kế toán đang thực hiện các thao tác nhập liệu và cập nhật tồn kho.</div></div>
+ <div class="box ans"><div class="tag">Nội dung tư vấn ghi trong tài liệu</div><div class="txt big"><span class="empty">—</span></div></div>
+</div>
+<div class="refs"><b>Ghi chú:</b> Trùng một phần với KS-01; giữ lại đúng cấu trúc tài liệu.</div></article></div></section><section id="lt" class="sec"><div class="sh"><span class="num">05</span><h3>LỘ TRÌNH TRIỂN KHAI</h3></div><div class="tw"><table class="mt plan"><tr class="hd"><th>#</th><th>Hạng mục công việc</th><th>Hình thức thực hiện</th><th>Người chịu trách nhiệm chính</th><th>Ngày bắt đầu</th><th>Ngày hoàn thành</th><th>Tình trạng</th><th>Ghi chú</th></tr><tr class="lv1"><td class="c1">I</td><td class="c2">THIẾT LẬP HỆ THỐNG</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class="lv3"><td class="c1"></td><td class="c2">KH cung cấp thông tin</td><td class="c3"></td><td class="c4"></td><td rowspan="9" colspan="2" class="c5"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Cơ cấu tổ chức</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">2</td><td class="c2">Vi trí công việc</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">3</td><td class="c2">Danh mục Nhân viên/Người dùng</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class="lv3"><td class="c1"></td><td class="c2">MISA nhập lên hệ thống</td><td class="c3"></td><td class="c4"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Cơ cấu tổ chức</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">2</td><td class="c2">Vi trí công việc</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">3</td><td class="c2">Danh mục Nhân viên/Người dùng</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">4</td><td class="c2">Kích hoạt users sử dụng</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class="lv1"><td class="c1">II</td><td class="c2">THIẾT LẬP DỮ LIỆU</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class="lv3"><td class="c1"></td><td class="c2">Kết nối đồng bộ dữ liệu</td><td class="c3"></td><td class="c4"></td><td rowspan="13" colspan="2" class="c5"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Kho hàng - CRM</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">2</td><td class="c2">Kế toán - Kho hàng</td><td class="c3"></td><td class="c4"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">3</td><td class="c2">Kho hàng - VPS</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class="lv3"><td class="c1"></td><td class="c2">KH cung cấp thông tin</td><td class="c3"></td><td class="c4"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Danh mục</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">2</td><td class="c2">Số dư</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">3</td><td class="c2">Mẫu in</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class="lv3"><td class="c1"></td><td class="c2">MISA nhập lên hệ thống</td><td class="c3"></td><td class="c4"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Nhập danh mục</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">2</td><td class="c2">Nhập số dư</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">3</td><td class="c2">Đánh giá, thiết kế mẫu in (3 mẫu)</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class="review"><td class="c1"></td><td class="c2">REVIEW LẠI TOÀN BỘ THÔNG TIN THIẾT LẬP VỚI BAN DỰ ÁN TRƯỚC KHI ĐÀO TẠO</td><td class="c3"></td><td class="c4"></td><td class="c7"></td><td class="c8"></td></tr><tr class="lv1"><td class="c1">III</td><td class="c2">ĐÀO TẠO VÀ CHẠY THỬ</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Đào tạo Ngày 1</td><td class="c3"></td><td class="c4"></td><td rowspan="3" colspan="2" class="c5"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">2</td><td class="c2">Đào tạo Ngày 2</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">3</td><td class="c2">Đào tạo kết nối giữa các ứng dụng liên quan (0,5 ngày)</td><td class="c3"></td><td class="c4"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">4</td><td class="c2">Chạy thử</td><td class="c3"></td><td class="c4"></td><td rowspan="2" colspan="2" class="c5"></td><td class="c7"><span class="st todo">Chưa thực hiện</span></td><td class="c8"></td></tr><tr class=""><td class="c1">5</td><td class="c2">Điều chỉnh &amp; Tái đào tạo (Nếu có)</td><td class="c3"></td><td class="c4"></td><td class="c7"></td><td class="c8"></td></tr><tr class="lv1"><td class="c1">IV</td><td class="c2">GO LIVE</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Chạy chính thức</td><td class="c3"></td><td class="c4"></td><td colspan="2" class="c5"></td><td class="c7"></td><td class="c8"></td></tr><tr class="lv1"><td class="c1">V</td><td class="c2">ĐÁNH GIÁ &amp; NGHIỆM THU</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Khảo sát đánh giá kết quả triển khai</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">2</td><td class="c2">Bàn giao lại toàn bộ thông tin phần mềm cho Trưởng dự án của đơn vị</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class="lv1"><td class="c1">VI</td><td class="c2">CHĂM SÓC TRONG QUÁ TRÌNH SỬ DỤNG</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr><tr class=""><td class="c1">1</td><td class="c2">Sau khi KH đã đưa hệ thống vào vận hành ổn định, MISA sẽ chuyển qua giai đoạn hỗ trợ sau triển khai 
+Đon vị tiếp tục sử dụng các kênh hỗ trợ sau: 
+- Livechat 
+- Group facebook 
+- Trang help hướng dẫn 
+- Video hướng dẫn 
+- Tổng đài
+- CSM - Người chăm sóc chính 
+- AM - Tư vấn quá trình chuyển đổi số cho doanh nghiệp</td><td class="c3"></td><td class="c4"></td><td class="c5"></td><td class="c6"></td><td class="c7"></td><td class="c8"></td></tr></table></div></section>
+<footer class="foot">VIETCAN · Tổng hợp demo AMIS Kho hàng</footer>
+</main>
+<script>
+(function(){var s=document.querySelector('.side');document.querySelector('.menu').onclick=function(){s.classList.toggle('open')};
+s.addEventListener('click',function(e){if(e.target.closest('a'))s.classList.remove('open')});
+var L={};s.querySelectorAll('a').forEach(function(a){L[a.dataset.id]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)Object.keys(L).forEach(function(k){L[k].classList.toggle('on',k===x.target.id)})})},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('.sec').forEach(function(x){io.observe(x)});})();
+</script></body></html>
